@@ -1,0 +1,51 @@
+# Pubblica No Rules Arena 3D (Capitolo 1) in www.gode.pro/arenasenzaregole/
+# Carica solo i file della cartella arenasenzaregole/ della repository: non cancella niente sul server.
+# Prima di sovrascrivere il gioco principale ne salva una copia in arenasenzaregole/backup/ (una per versione).
+name: Deploy No Rules Arena
+
+on:
+  push:
+    branches: [main]
+    paths: ['arenasenzaregole/**', '.github/workflows/deploy-arena.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-arena
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DIR: /www.gode.pro/arenasenzaregole/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copia di sicurezza e caricamento
+        env:
+          FTP_USER: ${{ secrets.webid }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          HOST=ftp.gode.pro
+          ftp() { curl -sS --ssl-reqd --insecure --user "${FTP_USER}:${FTP_PASS}" "$@"; }
+          LIST=$(ftp --list-only "ftp://${HOST}${DIR}" | tr -d '\r')
+          echo "$LIST" | grep -qx "ArenaSenzaRegole3D.html" || { echo "::error::Non trovo ArenaSenzaRegole3D.html in ${DIR}: pubblicazione annullata."; exit 1; }
+          # copia di sicurezza della versione che c'è ora online
+          OLD=$(curl -s "https://www.gode.pro/arenasenzaregole/ArenaSenzaRegole3D.html" -o /tmp/old.html -w '%{http_code}')
+          VER=$(grep -o 'class="ver">v[0-9]*' /tmp/old.html | head -1 | sed 's/.*>//')
+          NEW=$(grep -o 'class="ver">v[0-9]*' arenasenzaregole/ArenaSenzaRegole3D.html | head -1 | sed 's/.*>//')
+          if [ "$OLD" = 200 ] && [ -n "$VER" ] && [ "$VER" != "$NEW" ]; then
+            ftp --ftp-create-dirs -T /tmp/old.html "ftp://${HOST}${DIR}backup/ArenaSenzaRegole3D-${VER}.html"
+            echo "::notice title=Copia di sicurezza::${DIR}backup/ArenaSenzaRegole3D-${VER}.html"
+          fi
+          cd arenasenzaregole
+          for f in *; do
+            [ -f "$f" ] || continue
+            ftp -T "$f" "ftp://${HOST}${DIR}${f}"
+            echo "::notice title=Caricato::${DIR}${f}"
+          done
+      - name: Controlla le versioni online
+        run: |
+          for f in ArenaSenzaRegole3D.html ArenaSenzaRegole3D-telefono.html ArenaSenzaRegole3D-pubblicita.html ArenaSenzaRegole3D-telefono-pubblicita.html; do
+            v=$(curl -s "https://www.gode.pro/arenasenzaregole/$f?nocache=$RANDOM" | grep -o 'class="ver">[^<]*' | head -1 | sed 's/.*>//')
+            echo "::notice title=Online::$f -> ${v:-non trovato}"
+          done

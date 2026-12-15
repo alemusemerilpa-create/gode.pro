@@ -38,9 +38,12 @@ jobs:
       - name: Controlla la cartella del sito e carica i file
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_USER: ${{ secrets.webid }}
           FTP_PASS: ${{ secrets.FTP_PASSWORD }}
         run: |
+          [ -n "$FTP_SERVER" ] || FTP_SERVER=ftp.gode.pro    # server FTP di Aruba per gode.pro
+          [ -n "$FTP_USER" ] || { echo "::error::Manca il secret webid (utente FTP)."; exit 1; }
+          [ -n "$FTP_PASS" ] || { echo "::error::Manca il secret FTP_PASSWORD (password FTP)."; exit 1; }
           HOST="${FTP_SERVER#ftp://}"; HOST="${HOST%/}"
           ftp() { curl -sS --ssl-reqd --insecure --user "${FTP_USER}:${FTP_PASS}" "$@"; }
           LIST=$(ftp --list-only "ftp://${HOST}${ROOT}" | tr -d '\r')

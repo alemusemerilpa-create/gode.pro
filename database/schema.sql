@@ -2,7 +2,7 @@
 SET NAMES utf8mb4;
 
 -- Utenti: chi carica i giochi (sviluppatori), chi li compra, chi li esamina
-CREATE TABLE utenti (
+CREATE TABLE IF NOT EXISTS utenti (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email         VARCHAR(190) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,              -- password_hash() di PHP, mai la password in chiaro
@@ -12,7 +12,7 @@ CREATE TABLE utenti (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Giochi caricati
-CREATE TABLE giochi (
+CREATE TABLE IF NOT EXISTS giochi (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   autore_id        INT UNSIGNED NOT NULL,
   titolo           VARCHAR(120) NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE giochi (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- File e versioni di ogni gioco (il file vero sta sul server, qui solo il percorso)
-CREATE TABLE versioni (
+CREATE TABLE IF NOT EXISTS versioni (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   gioco_id    INT UNSIGNED NOT NULL,
   numero      VARCHAR(20) NOT NULL,                 -- es. 1.0.2
@@ -43,7 +43,7 @@ CREATE TABLE versioni (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Immagini e video di presentazione
-CREATE TABLE media (
+CREATE TABLE IF NOT EXISTS media (
   id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   gioco_id  INT UNSIGNED NOT NULL,
   tipo      ENUM('copertina','screenshot','video') NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE media (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Esame umano dopo 24 ore
-CREATE TABLE revisioni (
+CREATE TABLE IF NOT EXISTS revisioni (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   gioco_id     INT UNSIGNED NOT NULL,
   revisore_id  INT UNSIGNED NOT NULL,
@@ -65,7 +65,7 @@ CREATE TABLE revisioni (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Acquisti (il pagamento vero lo gestisce il servizio di pagamento: qui solo il riferimento)
-CREATE TABLE acquisti (
+CREATE TABLE IF NOT EXISTS acquisti (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   gioco_id       INT UNSIGNED NOT NULL,
   acquirente_id  INT UNSIGNED NOT NULL,
@@ -79,7 +79,7 @@ CREATE TABLE acquisti (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Recensioni dei giocatori
-CREATE TABLE recensioni (
+CREATE TABLE IF NOT EXISTS recensioni (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   gioco_id   INT UNSIGNED NOT NULL,
   utente_id  INT UNSIGNED NOT NULL,

@@ -6,7 +6,7 @@ name: Deploy web
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/deploy-web.yml']
+    paths: ['web/**', 'database/**', 'tools/**', '.github/workflows/deploy-web.yml']
   workflow_dispatch:
 
 concurrency:
@@ -54,6 +54,15 @@ jobs:
             ftp --ftp-create-dirs -T "$f" "ftp://${HOST}${ROOT}${TARGET}${f}"
             echo "::notice title=Caricato::${ROOT}${TARGET}${f}"
           done
+
+          # crea o aggiorna le tabelle del database: installatore con nome casuale, eseguito una volta e poi cancellato
+          T="install-$(openssl rand -hex 12)"
+          cd "$GITHUB_WORKSPACE"
+          ftp -T tools/install-db.php "ftp://${HOST}${ROOT}${TARGET}${T}.php"
+          ftp -T database/schema.sql "ftp://${HOST}${ROOT}${TARGET}${T}.sql"
+          RES=$(curl -s "https://www.gode.pro/${TARGET}${T}.php")
+          ftp "ftp://${HOST}/" -Q "DELE ${ROOT}${TARGET}${T}.php" -Q "DELE ${ROOT}${TARGET}${T}.sql" -o /dev/null || true
+          echo "::notice title=Database::${RES}"
 
       - name: Controlla che il sito risponda
         run: |

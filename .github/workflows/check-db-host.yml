@@ -1,0 +1,19 @@
+# Controllo temporaneo: descrive la forma di DB_HOST senza mostrarne il valore
+name: Controlla DB_HOST
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          H: ${{ secrets.DB_HOST }}
+        run: |
+          echo "lunghezza: ${#H}"
+          [[ "$H" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && echo "forma: indirizzo IP (corretto)"
+          [[ "$H" == *"://"* ]] && echo "forma: contiene http:// o https:// (da togliere)"
+          [[ "$H" == *"/"* ]] && echo "forma: contiene una barra / (da togliere)"
+          [[ "$H" == *" "* || "$H" != "$(echo -n "$H" | tr -d '[:space:]')" ]] && echo "forma: contiene spazi o a capo"
+          [[ "$H" == *"phpMyAdmin"* || "$H" == *"phpmyadmin"* ]] && echo "forma: è l'indirizzo di phpMyAdmin"
+          [[ "$H" == mysql.aruba.it* ]] && echo "forma: è mysql.aruba.it (indirizzo di phpMyAdmin, non del database)"
+          [[ "$H" == *:* ]] && echo "forma: contiene i due punti (porta?)"
+          echo "fine controllo"

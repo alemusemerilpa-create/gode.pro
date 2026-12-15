@@ -30,7 +30,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: |
           php -r '
-          $c = ["db_host"=>getenv("DB_HOST"),"db_name"=>getenv("DB_NAME"),"db_user"=>getenv("DB_USER"),"db_pass"=>getenv("DB_PASSWORD"),
+          $c = ["db_host"=>trim(getenv("DB_HOST")),"db_name"=>trim(getenv("DB_NAME")),"db_user"=>trim(getenv("DB_USER")),"db_pass"=>getenv("DB_PASSWORD"),
                 "site_url"=>"https://www.gode.pro","review_hours"=>24];
           file_put_contents("web/config.php", "<?php\nreturn " . var_export($c, true) . ";\n");'
           php -l web/config.php

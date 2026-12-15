@@ -1,0 +1,9 @@
+# file con password e dati privati: non vanno mai su GitHub
+web/config.php
+.env
+*.log
+# file caricati dagli utenti (giochi, immagini): stanno sul server, non nella repository
+web/uploads/
+# file di sistema
+.DS_Store
+Thumbs.db

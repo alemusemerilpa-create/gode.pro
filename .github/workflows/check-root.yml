@@ -1,0 +1,17 @@
+# Controllo in sola lettura: elenca i file nella cartella principale di www.gode.pro (non modifica niente)
+name: Controllo root
+on: workflow_dispatch
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          FTP_USER: ${{ secrets.webid }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          ftp() { curl -sS --ssl-reqd --insecure --user "${FTP_USER}:${FTP_PASS}" "$@"; }
+          echo "== /www.gode.pro/"; ftp "ftp://ftp.gode.pro/www.gode.pro/" | tr -d '\r'
+          echo "== beta"; ftp "ftp://ftp.gode.pro/www.gode.pro/beta/" | tr -d '\r'
+          echo "== .htaccess"; ftp "ftp://ftp.gode.pro/www.gode.pro/.htaccess" 2>&1 | head -60 || true
+          echo "== index head"; for f in index.html index.htm index.php; do echo "-- $f"; ftp "ftp://ftp.gode.pro/www.gode.pro/$f" 2>/dev/null | head -c 600; echo; done
+          echo "== php"; curl -s https://www.gode.pro/beta/ | head -c 300; echo
